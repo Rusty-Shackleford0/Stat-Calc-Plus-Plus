@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StatCalc ++</title>
+<link rel="stylesheet" href="shell/uiux-shell.css">
+<link rel="stylesheet" href="shell/look-fonts.css">
+<link rel="stylesheet" href="styles/statcalcplusplus.css">
+</head>
+<body>
+<canvas id="fxCanvas" aria-hidden="true"></canvas><div id="fxScan" aria-hidden="true"></div>
+<main>
+<div class="bar">
+  <select id="look" class="looksel" aria-label="Look"></select>
+  <button id="fxBtn" type="button" class="hide">Effects: on</button>
+  <button id="theme" type="button">Theme: Auto</button>
+  <select id="tabLook" class="looksel" aria-label="Look on this tab only"></select>
+  <select id="tabMode" class="looksel" aria-label="Theme on this tab only"></select>
+  <button id="density" type="button">Density: Expanded</button>
+  <button id="layout" type="button">Layout: Teaching</button>
+  <button id="keysBtn" type="button" aria-haspopup="dialog">Keys ?</button>
+</div>
+<h1>StatCalc ++</h1>
+<p class="sub">The Statistics Calculator 2.0, rebuilt on the UI/UX shell. Bring in your data, press Run, and StatCalc ++ describes every column, builds the intervals, and explains in plain words why the numbers look the way they do. Every value shows its formula and steps, and every line has a Copy button. Everything stays on this machine.</p>
+<div class="pick modes" id="tabPick" role="tablist" aria-label="Program tabs"></div>
+<p class="statline" id="statLine" aria-live="polite"></p>
+<div class="steps">
+<section class="pane" data-tabs="import">
+<h2><span class="num">1</span>Data in</h2>
+<div class="card">
+  <p class="note">Load a .txt or .csv file, or enter the data by hand. Columns can hold numbers (quantitative) or categories like colors or yes and no (qualitative).</p>
+  <div class="pick entry-pick" role="tablist" aria-label="How the data comes in">
+    <button type="button" role="tab" id="tabFile" aria-pressed="true" aria-selected="true" aria-controls="panelFile">Import a file</button>
+    <button type="button" role="tab" id="tabGrid" aria-pressed="false" aria-selected="false" aria-controls="panelGrid">Enter by hand</button>
+  </div>
+  <div id="panelFile" role="tabpanel" aria-labelledby="tabFile">
+    <div class="dropzone" id="dropZone">
+      <strong>Drop a file here</strong>
+      <p>or choose one from this device</p>
+      <input type="file" id="fileInput" accept=".txt,.csv,text/plain,text/csv">
+      <div class="file-meta" id="fileMeta">No file loaded.</div>
+    </div>
+  </div>
+  <div id="panelGrid" role="tabpanel" aria-labelledby="tabGrid" hidden>
+    <div class="grid-tools">
+      <button class="btn sm ghost" type="button" id="gridAddRow">Add row</button>
+      <button class="btn sm ghost" type="button" id="gridAddColumn">Add column</button>
+      <button class="btn sm ghost" type="button" id="gridClear">Clear</button>
+    </div>
+    <div class="grid-wrap">
+      <table class="data-grid" id="dataGrid">
+        <thead>
+          <tr>
+            <th class="rownum">#</th>
+            <th>
+              <input class="col-name" type="text" value="column_1" aria-label="Column 1 name">
+              <select class="col-type" aria-label="Column 1 type">
+                <option value="auto">Auto</option>
+                <option value="quantitative">Quantitative</option>
+                <option value="qualitative">Qualitative</option>
+              </select>
+            </th>
+            <th>
+              <input class="col-name" type="text" value="column_2" aria-label="Column 2 name">
+              <select class="col-type" aria-label="Column 2 type">
+                <option value="auto">Auto</option>
+                <option value="quantitative">Quantitative</option>
+                <option value="qualitative">Qualitative</option>
+              </select>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="rownum">1</td><td><input type="text" aria-label="Row 1 column 1"></td><td><input type="text" aria-label="Row 1 column 2"></td></tr>
+          <tr><td class="rownum">2</td><td><input type="text" aria-label="Row 2 column 1"></td><td><input type="text" aria-label="Row 2 column 2"></td></tr>
+          <tr><td class="rownum">3</td><td><input type="text" aria-label="Row 3 column 1"></td><td><input type="text" aria-label="Row 3 column 2"></td></tr>
+          <tr><td class="rownum">4</td><td><input type="text" aria-label="Row 4 column 1"></td><td><input type="text" aria-label="Row 4 column 2"></td></tr>
+          <tr><td class="rownum">5</td><td><input type="text" aria-label="Row 5 column 1"></td><td><input type="text" aria-label="Row 5 column 2"></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note grid-hint">Tab moves right, Enter moves down. You can paste a block straight from Excel or Google Sheets.</p>
+  </div>
+</div>
+</section>
+
+<section class="pane" data-tabs="import">
+<h2><span class="num">2</span>Confidence level and Run</h2>
+<div class="card">
+  <div class="level-row">
+    <span class="label">Confidence level</span>
+    <div class="pick" id="levelGroup">
+      <button type="button" data-level="90" aria-pressed="false">90%</button>
+      <button type="button" data-level="95" aria-pressed="true">95%</button>
+      <button type="button" data-level="99" aria-pressed="false">99%</button>
+    </div>
+    <input class="level-custom" id="levelCustom" type="text" inputmode="decimal" placeholder="Custom %" aria-label="Custom confidence level, 50 to 99.99">
+  </div>
+  <div class="run-bar">
+    <span class="now" id="runSummary">Nothing loaded yet.</span>
+    <button class="btn" type="button" id="runButton">Run</button>
+  </div>
+  <div class="problem" id="importProblem" hidden></div>
+  <p class="note">Run describes every column, builds the formula intervals, and opens Breakdown. R runs from any tab.</p>
+</div>
+</section>
+
+<section class="pane" data-tabs="import">
+<h2><span class="num">3</span>Saved data sets</h2>
+<div class="card">
+  <div class="row">
+    <label class="f">Name<input type="text" id="saveName" placeholder="Survey, week 1" style="width:14em"></label>
+    <button class="btn sm" id="saveData" type="button">Save the current data</button>
+    <span class="now" id="saveNow"></span>
+  </div>
+  <p class="note">Saves the data as it stands on Import, kept in this browser only. Load puts it back, ready to Run. Results are never saved; Run makes them again from the data.</p>
+  <p class="note err" id="saveNote"></p>
+  <div id="savedList"></div>
+</div>
+</section>
+
+<section class="pane" data-tabs="breakdown">
+<h2><span class="num">1</span>Column breakdown</h2>
+<div class="card">
+  <p class="note">Each column, described. Quantitative columns get center, spread and shape. Qualitative columns get a frequency table.</p>
+  <p class="now" id="breakdownState"></p>
+  <div id="breakdownCards"></div>
+</div>
+</section>
+
+<section class="pane" data-tabs="breakdown">
+<h2><span class="num">2</span>Next: Bootstrap or Continue</h2>
+<div class="card">
+  <p class="now" id="choiceState"></p>
+  <div class="choice" id="nextChoice">
+    <button class="choice-btn" type="button" id="chooseBootstrap" aria-pressed="false">
+      <strong>Bootstrap</strong>
+      <span>Resample the data thousands of times for intervals that make no assumption about its shape. Takes a few seconds.</span>
+    </button>
+    <button class="choice-btn" type="button" id="chooseContinue" aria-pressed="false">
+      <strong>Continue</strong>
+      <span>Go straight to the standard formula intervals.</span>
+    </button>
+  </div>
+  <div class="boot-settings" id="bootSettings" hidden>
+    <div class="row">
+      <label class="f">Resamples<input id="bootResamples" type="text" inputmode="numeric" value="10000"></label>
+      <label class="f">Seed (1 to 10,000)<input id="bootSeed" type="text" inputmode="numeric" value="1"></label>
+      <button class="btn" type="button" id="runBootstrap">Run bootstrap</button>
+      <button class="btn ghost" type="button" id="stopBootstrap" disabled>Stop</button>
+    </div>
+    <div class="progress" id="bootProgress"><div class="progress-fill" id="bootProgressFill"></div></div>
+    <div class="progress-status" id="bootStatus">ready</div>
+  </div>
+</div>
+</section>
+
+<section class="pane" data-tabs="intervals">
+<h2><span class="num">1</span>Intervals</h2>
+<div class="card">
+  <p class="note">The range each value most likely sits in, at your confidence level. The bar shows the interval on the column's scale and the dot is the estimate.</p>
+  <p class="now" id="intervalState"></p>
+  <div id="intervalCards"></div>
+</div>
+</section>
+
+<section class="pane" data-tabs="findings">
+<h2><span class="num">1</span>Findings</h2>
+<div class="card">
+  <p class="note">What the numbers say, column by column, in plain words.</p>
+  <p class="now" id="findingState"></p>
+  <div id="findingCards"></div>
+</div>
+</section>
+
+<section class="pane" data-tabs="report" data-print>
+<h2><span class="num">1</span>Overview</h2>
+<div class="card" id="reportOverview">
+  <p class="note">Every chart for every column, the overall picture first, then each column with its charts and its findings. Hover any mark for its value; every chart has its numbers in a table underneath.</p>
+  <p class="now" id="reportState"></p>
+  <div class="report-meta" id="reportMeta"></div>
+  <ul class="report-summary" id="reportSummary"></ul>
+</div>
+</section>
+
+<section class="pane" data-tabs="report" data-print>
+<h2><span class="num">2</span>Report</h2>
+<div class="card">
+  <div id="reportBody"></div>
+</div>
+</section>
+
+<section class="pane" data-tabs="report">
+<h2><span class="num">3</span>Export</h2>
+<div class="card">
+  <span class="label">Export the whole analysis: data, every value, every step, findings, and the chart data.</span>
+  <div class="export-bar">
+    <button class="btn" type="button" id="exportTxt">Export .txt</button>
+    <button class="btn" type="button" id="exportCsv">Export .csv</button>
+    <button class="btn" type="button" id="exportXlsx">Export .xlsx</button>
+    <button class="btn" type="button" id="exportPdf">Export .pdf</button>
+    <button class="btn ghost" type="button" id="startOver">Start over</button>
+  </div>
+  <p class="now" id="exportStatus">Export .pdf opens the print dialog with the report laid out for paper. Choose Save as PDF. Ctrl+P does the same.</p>
+</div>
+</section>
+
+<section class="pane" data-tabs="import breakdown intervals findings report">
+<h2><span class="num">4</span>Data</h2>
+<div class="card">
+  <div class="row">
+    <button class="btn sm" id="dataExport" type="button">Export everything</button>
+    <label class="btn sm ghost">Import a file<input type="file" id="dataImport" accept=".json" class="hide"></label>
+    <span class="now" id="dataNow"></span>
+  </div>
+  <p class="note">One file holds the settings and every saved data set. Importing checks every section with its own checks before anything changes. An entry with a field this program never keeps is held back, never loaded, and nothing is stopped.</p>
+  <p class="note err" id="dataNote"></p>
+  <div id="dataReport"></div>
+</div>
+</section>
+
+<section class="pane" data-tabs="import breakdown intervals findings report">
+<h2><span class="num">5</span>Activity log</h2>
+<div class="card"><div class="row"><button class="btn sm ghost" id="logClear" type="button">Clear</button><button class="btn sm ghost" id="logCopy" type="button">Copy</button></div><pre class="log" id="log"></pre></div>
+</section>
+</div>
+<footer>
+  <div>StatCalc ++ 2.1: the statistics, findings and exports of StatCalc2 2.0 on the UIUX template 0.1. Everything stays on this machine.</div>
+  <div>Set in Jost, SIL Open Font License 1.1, Copyright 2020 The Jost Project Authors. The look fonts are listed under Font licenses.</div>
+  <div id="buildHash"></div>
+</footer>
+</main>
+<!-- Templates. The view processes clone these and fill the data-slot elements. -->
+
+<template id="tplColumnCard">
+  <article class="column-card">
+    <header><h3 data-slot="name"></h3><span class="chip" data-slot="kind"></span></header>
+    <p class="card-meta" data-slot="meta"></p>
+    <div data-slot="body"></div>
+  </article>
+</template>
+
+<template id="tplStat">
+  <div class="stat"><span class="label" data-slot="label"></span><span class="value" data-slot="value"></span></div>
+</template>
+
+<template id="tplFreqTable">
+  <table class="freq">
+    <thead><tr><th>Category</th><th class="num">Count</th><th class="num">Percent</th><th class="share">Share</th></tr></thead>
+    <tbody data-slot="rows"></tbody>
+  </table>
+</template>
+
+<template id="tplFreqRow">
+  <tr>
+    <td data-slot="category"></td>
+    <td class="num" data-slot="count"></td>
+    <td class="num" data-slot="percent"></td>
+    <td class="share"><div class="share-bar"><span data-slot="bar"></span></div></td>
+  </tr>
+</template>
+
+<template id="tplInterval">
+  <div class="interval">
+    <div class="what"><span data-slot="what"></span><span class="how" data-slot="how"></span></div>
+    <div>
+      <div class="nums" data-slot="nums"></div>
+      <div class="range"><div class="span" data-slot="span"></div><div class="dot" data-slot="dot"></div></div>
+    </div>
+    <div data-slot="copy"></div>
+  </div>
+</template>
+
+<template id="tplStepsFold">
+  <details class="steps-fold">
+    <summary>Show steps</summary>
+    <div class="steps-pane"><ul class="pane-lines" data-slot="lines"></ul></div>
+  </details>
+</template>
+
+<template id="tplReportSection">
+  <section class="report-section">
+    <h3><span data-slot="name"></span><span class="chip" data-slot="kind"></span></h3>
+    <p class="card-meta" data-slot="meta"></p>
+    <div class="chart-grid" data-slot="charts"></div>
+    <div class="report-findings" data-slot="findings"></div>
+  </section>
+</template>
+
+<template id="tplChart">
+  <figure class="chart">
+    <figcaption><span class="chart-title" data-slot="title"></span><span class="chart-note" data-slot="note"></span></figcaption>
+    <div data-slot="plot"></div>
+    <div class="legend" data-slot="legend"></div>
+    <details class="table-fold">
+      <summary>Show table</summary>
+      <table><thead data-slot="head"></thead><tbody data-slot="rows"></tbody></table>
+    </details>
+  </figure>
+</template>
+
+<template id="tplFindings">
+  <article class="column-card">
+    <header><h3 data-slot="name"></h3><span class="chip" data-slot="kind"></span></header>
+    <p class="verdict" data-slot="verdict"></p>
+    <ul class="finding-list" data-slot="list"></ul>
+  </article>
+</template>
+
+<div class="viz-tip" id="vizTip" role="status"></div>
+<div class="kpanel hide" id="keysPanel" role="dialog" aria-modal="true" aria-labelledby="keysTitle"><div class="kbox">
+  <h3 id="keysTitle">Keys</h3>
+  <table class="st"><tbody>
+    <tr><td><kbd>Space</kbd> or <kbd>Enter</kbd></td><td>Act on the selected row</td></tr>
+    <tr><td><kbd>Up</kbd> <kbd>Down</kbd></td><td>Move through the list</td></tr>
+    <tr><td><kbd>1</kbd> to <kbd>9</kbd></td><td>Act on row 1 to 9 of what is shown</td></tr>
+    <tr><td><kbd>F</kbd></td><td>Favorite the selected row</td></tr>
+    <tr><td><kbd>/</kbd></td><td>Jump to Find</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>Close an open panel</td></tr>
+    <tr><td><kbd>Alt</kbd> with <kbd>1</kbd> to <kbd id="keysTabs">2</kbd></td><td>Switch tab</td></tr>
+    <tr><td><kbd>Alt</kbd> with <kbd>Up</kbd> or <kbd>Down</kbd></td><td>Move the selected row in your order</td></tr>
+    <tr><td><kbd>?</kbd></td><td>This panel</td></tr>
+  </tbody><tbody id="keysExtra"></tbody></table>
+  <p class="note">The same on every tab. Off while typing in a box.</p>
+  <button class="btn sm" id="keysClose" type="button">Close</button>
+</div></div>
+<details class="lic"><summary>Font licenses</summary><pre>The look fonts are used unmodified and are bundled under the SIL Open Font License, Version 1.1.
+
+Cinzel: Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel)
+IM Fell English (Regular and Italic): Copyright (c) 2010, Igino Marini (mail@iginomarini.com)
+Share Tech Mono: Copyright (c) 2012, Carrois Type Design, Ralph du Carrois (post@carrois.com www.carrois.com), with Reserved Font Name &#x27;Share&#x27;
+VT323: Copyright 2011, The VT323 Project Authors (peter.hull@oikoi.com)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://openfontlicense.org
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+&quot;Font Software&quot; refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+&quot;Reserved Font Name&quot; refers to any names specified as such after the
+copyright statement(s).
+
+&quot;Original Version&quot; refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+&quot;Modified Version&quot; refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+&quot;Author&quot; refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION &amp; CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+</pre></details>
+<script src="contracts/dataset.js"></script>
+<script src="contracts/stepTrace.js"></script>
+<script src="contracts/intervalResult.js"></script>
+<script src="contracts/quantitativeSummary.js"></script>
+<script src="contracts/qualitativeSummary.js"></script>
+<script src="contracts/findings.js"></script>
+<script src="contracts/analysis.js"></script>
+<script src="contracts/inputProblem.js"></script>
+<script src="contracts/chartSpec.js"></script>
+<script src="contracts/pairResult.js"></script>
+<script src="contracts/report.js"></script>
+<script src="contracts/savedData.js"></script>
+<script src="scripts/traceValueFormat.js"></script>
+<script src="scripts/gammaFunctions.js"></script>
+<script src="scripts/normalQuantile.js"></script>
+<script src="scripts/studentT.js"></script>
+<script src="scripts/chiSquare.js"></script>
+<script src="scripts/seededRandom.js"></script>
+<script src="scripts/parser.js"></script>
+<script src="scripts/quantitative.js"></script>
+<script src="scripts/qualitative.js"></script>
+<script src="scripts/tInterval.js"></script>
+<script src="scripts/medianInterval.js"></script>
+<script src="scripts/sdInterval.js"></script>
+<script src="scripts/wilson.js"></script>
+<script src="scripts/bootstrap.js"></script>
+<script src="scripts/findings.js"></script>
+<script src="scripts/correlation.js"></script>
+<script src="scripts/groupSplit.js"></script>
+<script src="scripts/crossTab.js"></script>
+<script src="scripts/chartData.js"></script>
+<script src="scripts/reportOverview.js"></script>
+<script src="scripts/reportBuild.js"></script>
+<script src="scripts/copyButton.js"></script>
+<script src="scripts/stepView.js"></script>
+<script src="scripts/breakdownView.js"></script>
+<script src="scripts/intervalView.js"></script>
+<script src="scripts/findingsView.js"></script>
+<script src="scripts/chartDraw.js"></script>
+<script src="scripts/reportView.js"></script>
+<script src="scripts/dataGrid.js"></script>
+<script src="scripts/fileImport.js"></script>
+<script src="scripts/fileDownload.js"></script>
+<script src="scripts/exportTxt.js"></script>
+<script src="scripts/exportCsv.js"></script>
+<script src="scripts/zipStore.js"></script>
+<script src="scripts/exportXlsx.js"></script>
+<script src="scripts/confidenceLevel.js"></script>
+<script src="scripts/savedDataCheck.js"></script>
+<script src="shell/uiux-shell.js"></script>
+</body>
+</html>

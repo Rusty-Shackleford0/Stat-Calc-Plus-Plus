@@ -1,0 +1,6 @@
+/* Look fonts, embedded unmodified. All are under the SIL Open Font License 1.1; see Font licenses at the foot of the page. */
+@font-face{font-family:"Cinzel";src:url("../fonts/Cinzel.ttf") format("truetype");font-weight:400 900;font-style:normal;font-display:swap}
+@font-face{font-family:"IM Fell English";src:url("../fonts/IMFellEnglish-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"IM Fell English";src:url("../fonts/IMFellEnglish-Italic.ttf") format("truetype");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Share Tech Mono";src:url("../fonts/ShareTechMono-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"VT323";src:url("../fonts/VT323-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
